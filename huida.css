@@ -27,8 +27,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 @media(prefers-reduced-motion:reduce){.carga b::before{animation:none}}
 @media(orientation:portrait){.tumbado{display:none}}@media(orientation:landscape){.depie{display:none}}
 /* No recoge toques salvo en Share: tocar en cualquier otro sitio es volver a correr. */
-#caida{position:fixed;left:50%;bottom:max(13%,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(330px,86vw);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 18px 12px;text-align:center;pointer-events:none;background:linear-gradient(#e6bb80,#c9935a);color:#2b170a;border:6px solid #8d5c30;border-radius:8px;box-shadow:inset 0 0 0 2px #f1cf9a,0 10px 40px #000a;animation:caer .16s ease-out}
-@keyframes caer{from{opacity:0;transform:translate(-50%,18px)}}
+#caida{position:fixed;left:50%;bottom:max(13%,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(330px,86vw);display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 18px 12px;text-align:center;pointer-events:none;background:linear-gradient(#e6bb80,#c9935a);color:#2b170a;border:6px solid #8d5c30;border-radius:8px;box-shadow:inset 0 0 0 2px #f1cf9a,0 10px 40px #000a;animation:caer .16s ease-out .75s backwards}
+@keyframes caer{from{visibility:hidden;opacity:0;transform:translate(-50%,18px)}}
 #caida p{margin:0}#llegada{font:900 54px/1 Cifras,serif}#mejor{font:800 19px Cifras,serif}#mejor.nuevo{font:400 30px/1 Caesar,serif;color:#8e1e08}
 #reto{pointer-events:auto;min-width:170px;margin-top:4px}#seguir{font:600 15px system-ui,sans-serif}
 @media(max-height:480px){#caida{bottom:14px;padding:8px 16px 6px;gap:2px}#llegada{font-size:40px}}
