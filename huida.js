@@ -17,7 +17,7 @@
     jugador = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
     poner('jugador', jugador);
   }
-  let pausar = null, desdePortada = true, actual = 4, ficha = '', vez = 0;
+  let pausar = null, desdePortada = true, actual = 1, ficha = '', vez = 0;
 
   async function pedir(ruta, datos) {
     const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 9000);
@@ -140,17 +140,18 @@
   });
   document.querySelectorAll('.pestanas button').forEach((b) => b.addEventListener('click', () => mostrar(clave(+b.dataset.p))));
   $('volver').addEventListener('click', volver);
-  $('ver').addEventListener('click', () => abrir(4));
+  $('ver').addEventListener('click', () => abrir(1));
   let ultima = null;
   $('compartir').addEventListener('click', () => { const m = leer('marca' + actual, null); if (m) compartir(m, $('compartir')); });
   $('reto').addEventListener('click', () => { if (ultima) compartir(ultima, $('reto')); canvas.focus(); });
-  jugar.addEventListener('click', () => empezar(3));
+  jugar.addEventListener('click', () => empezar(null));
+  $('infinito').addEventListener('click', () => empezar(3));
   $('diario').addEventListener('click', () => empezar(4));
 
   window.huida = {
     conectar(f) {
       pausar = f; f(true); paso('carga');
-      jugar.disabled = false; $('diario').disabled = false; jugar.textContent = 'Play'; document.querySelector('.carga').classList.add('lista');
+      jugar.disabled = false; $('diario').disabled = false; $('infinito').disabled = false; jugar.textContent = 'Play'; document.querySelector('.carga').classList.add('lista');
     },
     abrir,
     muerte(texto) {
