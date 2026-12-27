@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tinscram</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#12100d">
+<meta name="description" content="A tin robot, a giant boulder, a stone bull and an alien that will not let go. Free arcade runner in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tinscram: how far can you get?">
+<meta property="og:description" content="Run, jump, slide. Everything wants you flat. Free, on phone or desktop, nothing to install.">
+<meta property="og:url" content="https://pmalave.github.io/tinscram/">
+<meta property="og:image" content="https://pmalave.github.io/tinscram/portada.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<link rel="stylesheet" href="huida.css?v=1798402661">
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas">Your browser cannot show the game.</canvas>
+<main id="portada" class="capa">
+  <h1>Tinscram</h1>
+  <p class="lema">Everything wants you flat.</p>
+  <button id="jugar" class="boton grande" disabled>Loading</button>
+  <div class="carga" id="carga" role="progressbar" aria-label="Loading the game"><i id="barra"></i><b id="corredor"></b></div>
+  <p class="ayuda tactil depie"><b>Drag</b> to move, <b>swipe up</b> to jump, <b>swipe down</b> to slide</p>
+  <p class="ayuda tactil tumbado"><b>Drag</b> to move, use the buttons to <b>slide</b> and <b>jump</b></p>
+  <p class="ayuda teclas"><b>Arrows</b> to move, <b>space</b> to jump, <b>down</b> to slide</p>
+  <div class="fila"><button id="diario" class="enlace" disabled>Daily run</button><button id="ver" class="enlace">Leaderboard</button></div>
+  <p id="jugadores" hidden></p>
+</main>
+<section id="caida" hidden aria-live="polite">
+  <p id="llegada"></p>
+  <p id="mejor"></p>
+  <button id="reto" class="boton">Share</button>
+  <p id="seguir"></p>
+</section>
+<section id="tabla" class="capa" hidden aria-label="Leaderboard">
+  <div class="losa">
+    <h2>Leaderboard</h2>
+    <div class="pestanas"><button data-p="4">Endless</button><button data-p="5">Today</button><button data-p="1">Temple</button><button data-p="2">Labyrinth</button><button data-p="3">Station</button></div>
+    <form id="ficha" hidden>
+      <label for="nombre" id="logro"></label>
+      <div class="fila"><input id="nombre" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Your name"><button class="boton">Submit</button></div>
+      <small>The name you type will be public.</small>
+    </form>
+    <p id="aviso" role="status"></p>
+    <ol id="lista"></ol>
+    <div class="fila pie"><button id="compartir" class="boton">Share</button><button id="volver" class="boton">Back</button></div>
+  </div>
+</section>
+<script>const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":35001456,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};</script>
+<script src="index.js"></script>
+<script>window.PESOS={'movil.pck':35001456}</script><script src="huida.js?v=1798402661"></script>
+</body>
+</html>
+
