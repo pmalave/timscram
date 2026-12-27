@@ -2,7 +2,7 @@
 // Portada, carga del juego, nombre y clasificación. Godot habla con window.huida.
 (() => {
   const API = ['localhost', '127.0.0.1'].includes(location.hostname) && location.port === '8445' ? 'http://127.0.0.1:3190' : 'https://huida.pmalave.com';
-  const JUEGO = 'https://pmalave.github.io/tinscram/';
+  const JUEGO = 'https://timscram.com/';
   const $ = (id) => document.getElementById(id);
   const canvas = $('canvas'), portada = $('portada'), tabla = $('tabla'), jugar = $('jugar'), aviso = $('aviso');
   const leer = (k, d) => { try { return JSON.parse(localStorage.getItem('huida.' + k)) ?? d; } catch { return d; } };
@@ -12,6 +12,16 @@
   const clave = (p) => (p === 5 ? hoyU() : p);
   const modo = (p) => (p > 5 ? 5 : p);
   const cifra = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+  // Marcas traídas de la dirección antigua. Solo si aquí no hay nada, y solo lo que se reconoce.
+  if (location.hash.startsWith('#m=')) {
+    try {
+      const m = JSON.parse(decodeURIComponent(location.hash.slice(3)));
+      if (!leer('jugador', '') && /^"[0-9a-f]{32}"$/.test(m.jugador)) {
+        for (const [k, v] of Object.entries(m)) if (/^(jugador|nombre|dia|primero|nocontar|marca([1-4]|\d{8}))$/.test(k) && typeof v === 'string' && v.length < 600) { JSON.parse(v); localStorage.setItem('huida.' + k, v); }
+      }
+    } catch { /* enlace roto: se empieza de cero */ }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   let jugador = leer('jugador', '');
   if (!/^[0-9a-f]{32}$/.test(jugador)) {
     jugador = [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -38,7 +48,7 @@
   // Abrir una vez con ?yo deja de contar ese navegador.
   const busca = new URLSearchParams(location.search);
   if (busca.has('yo')) poner('nocontar', true);
-  const SITIOS = { friend: /^$/, x: /^(t\.co|(.+\.)?(x|twitter)\.com)$/, google: /(^|\.)google\./, github: /(^|\.)github\.com$/, instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, whatsapp: /(^|\.)whatsapp\.com$/, linkedin: /(^|\.)(linkedin\.com|lnkd\.in)$/, reddit: /(^|\.)reddit\.com$/ };
+  const SITIOS = { directo: /^$/, friend: /^$/, x: /^(t\.co|(.+\.)?(x|twitter)\.com)$/, google: /(^|\.)google\./, github: /(^|\.)github\.com$/, instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, whatsapp: /(^|\.)whatsapp\.com$/, linkedin: /(^|\.)(linkedin\.com|lnkd\.in)$/, reddit: /(^|\.)reddit\.com$/ };
   const origen = (() => {
     if (Object.hasOwn(SITIOS, busca.get('de') || '')) return busca.get('de');
     let h = ''; try { h = new URL(document.referrer).hostname; } catch { /* sin procedencia */ }
@@ -119,8 +129,8 @@
     paso('juega'); pedir('/jugar', { jugador }).then((d) => contar(d.jugadores)).catch(() => {});
   }
 
-  const frase = (m) => m.meta ? `I beat the ${['Temple', 'Labyrinth', 'Station'][m.pantalla - 1]} in Tinscram with ${cifra(m.puntos)} points. Beat me:`
-    : `I made it ${cifra(m.metros)} m in ${m.pantalla > 5 ? "today's Tinscram daily run" : 'Tinscram'}. Beat me:`;
+  const frase = (m) => m.meta ? `I beat the ${['Temple', 'Labyrinth', 'Station'][m.pantalla - 1]} in Timscram with ${cifra(m.puntos)} points. Beat me:`
+    : `I made it ${cifra(m.metros)} m in ${m.pantalla > 5 ? "today's Timscram daily run" : 'Timscram'}. Beat me:`;
   async function compartir(m, boton) {
     const texto = frase(m), url = JUEGO + '?de=friend', antes = boton.textContent;
     paso('comparte');

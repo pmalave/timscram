@@ -1,8 +1,8 @@
-# Tinscram
+# Timscram
 
-A tin robot runs from a giant boulder. Everything wants you flat.
+Tim, a tin robot, runs from a giant boulder. Everything wants you flat.
 
-**▶ Play: https://pmalave.github.io/tinscram/** (phone or desktop, free, nothing to install)
+**▶ Play: https://timscram.com** (phone or desktop, free, nothing to install)
 
 - **Phone:** drag to move. Upright, swipe up to jump and down to slide. Sideways, use the buttons.
 - **Desktop:** arrows or A/D to move, space to jump, down or S to slide.
