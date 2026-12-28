@@ -126,9 +126,26 @@
 
   function abrir(p) { tabla.hidden = false; if (pausar) pausar(true); mostrar(p); }
   function volver() { tabla.hidden = true; if (!desdePortada) { canvas.focus(); if (pausar) pausar(false); } }
+  // Cada nivel a partir del segundo va en su paquete y se baja mientras se juega el anterior.
+  let paquete = '', motor = null, siguiente = 1;
+  const bajadas = {};
+  const bajar = (n) => (bajadas[n] ??= (async () => {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch(`${paquete}-${n + 1}.pck?v=${window.VERSION}`);
+        if (!r.ok) throw new Error(r.status);
+        return await r.arrayBuffer();
+      } catch (e) {
+        if (i === 2) { delete bajadas[n]; throw e; }
+        await new Promise((s) => setTimeout(s, 1000));
+      }
+    }
+  })());
+  const adelantar = (n) => { if (n >= 1 && n <= 3) bajar(n).catch(() => {}); };
   function empezar(cual) {
     desdePortada = false; portada.hidden = true; canvas.focus();
     if (pausar) pausar(false, cual);
+    if (cual === null) adelantar(siguiente);
     paso('juega'); pedir('/jugar', { jugador }).then((d) => contar(d.jugadores)).catch(() => {});
   }
 
@@ -162,6 +179,16 @@
   $('diario').addEventListener('click', () => empezar(5));
 
   window.huida = {
+    // Godot pide un nivel (1 es el segundo) y se le contesta dónde lo tiene, o vacío si no hay red.
+    traer(n, listo) {
+      bajar(n).then((datos) => {
+        const ruta = `/nivel${n + 1}.pck`;
+        motor.copyToFS(ruta, datos);
+        bajadas[n] = Promise.resolve(null); siguiente = n + 1;
+        listo(ruta);
+        if (!desdePortada) adelantar(siguiente);
+      }).catch(() => listo(''));
+    },
     conectar(f) {
       pausar = f; f(true); paso('carga');
       jugar.disabled = false; $('diario').disabled = false; $('infinito').disabled = false; jugar.textContent = 'Play'; document.querySelector('.carga').classList.add('lista');
@@ -189,7 +216,7 @@
   const falla = (t) => { jugar.textContent = 'Cannot open'; document.querySelector('.lema').textContent = t; };
   const gl = document.createElement('canvas').getContext('webgl2');
   if (!gl) { falla('This browser has no WebGL 2. Try an up-to-date Safari or Chrome.'); return; }
-  const paquete = gl.getExtension('WEBGL_compressed_texture_s3tc') ? 'index.pck' : 'movil.pck';
+  paquete = gl.getExtension('WEBGL_compressed_texture_s3tc') ? 'index' : 'movil';
   gl.getExtension('WEBGL_lose_context')?.loseContext();
   // La descarga ocupa el 80 % de la barra; montar el juego, el resto.
   const mover = (f) => { $('barra').style.transform = `scaleX(${f})`; $('corredor').style.transform = `translateX(${f * 100}%)`; };
@@ -200,8 +227,9 @@
     montando = true; $('carga').classList.add('montando'); mover(0.97); jugar.textContent = 'Building the temple';
   };
   const peso = { ...GODOT_CONFIG.fileSizes, ...window.PESOS };
-  new Engine({ ...GODOT_CONFIG, fileSizes: peso }).startGame({
-    mainPack: paquete,
+  motor = new Engine({ ...GODOT_CONFIG, fileSizes: peso });
+  motor.startGame({
+    mainPack: paquete + '.pck',
     onProgress: (a, b) => { if (b > 0) bajando(Math.min(1, a / b)); },
   }).catch((e) => { console.error(e); falla('Something failed while loading. Reload the page.'); });
 })();
