@@ -129,12 +129,29 @@
   // Cada nivel a partir del segundo va en su paquete y se baja mientras se juega el anterior.
   let paquete = '', motor = null, siguiente = 1;
   const bajadas = {};
+  // Con mala cobertura una descarga puede quedarse colgada: 8 s sin recibir nada y se corta.
+  async function descargar(url) {
+    const corte = new AbortController(); let reloj;
+    const vigilar = () => { clearTimeout(reloj); reloj = setTimeout(() => corte.abort(), 8000); };
+    try {
+      vigilar();
+      const r = await fetch(url, { signal: corte.signal });
+      if (!r.ok) throw new Error(r.status);
+      const trozos = [], lector = r.body.getReader(); let total = 0;
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        vigilar(); trozos.push(value); total += value.length;
+      }
+      const todo = new Uint8Array(total); let i = 0;
+      for (const t of trozos) { todo.set(t, i); i += t.length; }
+      return todo.buffer;
+    } finally { clearTimeout(reloj); }
+  }
   const bajar = (n) => (bajadas[n] ??= (async () => {
     for (let i = 0; ; i++) {
       try {
-        const r = await fetch(`${paquete}-${n + 1}.pck?v=${window.VERSION}`);
-        if (!r.ok) throw new Error(r.status);
-        return await r.arrayBuffer();
+        return await descargar(`${paquete}-${n + 1}.pck?v=${window.VERSION}`);
       } catch (e) {
         if (i === 2) { delete bajadas[n]; throw e; }
         await new Promise((s) => setTimeout(s, 1000));
