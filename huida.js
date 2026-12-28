@@ -10,14 +10,16 @@
   // La diaria cambia para todos a la vez, con la hora universal. En la clasificación su número es la fecha.
   const hoyU = () => +new Date().toISOString().slice(0, 10).replaceAll('-', '');
   const clave = (p) => (p === 5 ? hoyU() : p);
-  const modo = (p) => (p > 5 ? 5 : p);
+  const modo = (p) => (p > 99 ? 5 : p);
+  // La 4 es la infinita desde antes de haber cuarta pantalla con meta: esa es la 6.
+  const NIVELES = { 1: 'Temple', 2: 'Labyrinth', 3: 'Station', 6: 'Last Day' }, sinMeta = (p) => !NIVELES[p];
   const cifra = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
   // Marcas traídas de la dirección antigua. Solo si aquí no hay nada, y solo lo que se reconoce.
   if (location.hash.startsWith('#m=')) {
     try {
       const m = JSON.parse(decodeURIComponent(location.hash.slice(3)));
       if (!leer('jugador', '') && /^"[0-9a-f]{32}"$/.test(m.jugador)) {
-        for (const [k, v] of Object.entries(m)) if (/^(jugador|nombre|dia|primero|nocontar|marca([1-4]|\d{8}))$/.test(k) && typeof v === 'string' && v.length < 600) { JSON.parse(v); localStorage.setItem('huida.' + k, v); }
+        for (const [k, v] of Object.entries(m)) if (/^(jugador|nombre|dia|primero|nocontar|marca([1-46]|\d{8}))$/.test(k) && typeof v === 'string' && v.length < 600) { JSON.parse(v); localStorage.setItem('huida.' + k, v); }
       }
     } catch { /* enlace roto: se empieza de cero */ }
     history.replaceState(null, '', location.pathname + location.search);
@@ -48,8 +50,9 @@
   // Abrir una vez con ?yo deja de contar ese navegador.
   const busca = new URLSearchParams(location.search);
   if (busca.has('yo')) poner('nocontar', true);
-  const SITIOS = { directo: /^$/, friend: /^$/, x: /^(t\.co|(.+\.)?(x|twitter)\.com)$/, google: /(^|\.)google\./, github: /(^|\.)github\.com$/, instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, whatsapp: /(^|\.)whatsapp\.com$/, linkedin: /(^|\.)(linkedin\.com|lnkd\.in)$/, reddit: /(^|\.)reddit\.com$/ };
+  const SITIOS = { directo: /^$/, friend: /^$/, x: /^(t\.co|(.+\.)?(x|twitter)\.com)$/, google: /(^|\.)google\./, github: /(^|\.)github\.com$/, instagram: /(^|\.)instagram\.com$/, facebook: /(^|\.)facebook\.com$/, whatsapp: /(^|\.)whatsapp\.com$/, linkedin: /(^|\.)(linkedin\.com|lnkd\.in)$/, reddit: /(^|\.)reddit\.com$/, itch: /(^|\.)itch\.(io|zone)$/ };
   const origen = (() => {
+    if (SITIOS.itch.test(location.hostname)) return 'itch';  // jugado dentro de itch.io
     if (Object.hasOwn(SITIOS, busca.get('de') || '')) return busca.get('de');
     let h = ''; try { h = new URL(document.referrer).hostname; } catch { /* sin procedencia */ }
     if (!h || h === location.hostname) return 'directo';
@@ -98,7 +101,7 @@
       const li = document.createElement('li');
       if (f.yo) li.className = 'yo';
       for (const t of [i + 1, f.nombre + (f.meta ? ' 🏁' : ''), cifra(f.puntos)]) { const s = document.createElement('span'); s.textContent = t; li.append(s); }
-      if (actual > 3 && f.metros) { const s = document.createElement('small'); s.textContent = cifra(f.metros) + ' m'; li.children[1].append(s); }
+      if (sinMeta(actual) && f.metros) { const s = document.createElement('small'); s.textContent = cifra(f.metros) + ' m'; li.children[1].append(s); }
       return li;
     }));
     aviso.textContent = d.puesto ? `You are #${d.puesto} of ${d.total}` : d.total ? '' : 'Nobody yet. Be the first!';
@@ -110,7 +113,7 @@
     const m = leer('marca' + p, null), nombre = leer('nombre', '');
     $('ficha').hidden = !m || !!nombre;
     $('compartir').hidden = !m;
-    if (m) $('logro').textContent = m.pantalla > 3 ? `${cifra(m.metros)} m, ${cifra(m.puntos)} points` : `You scored ${cifra(m.puntos)} points`;
+    if (m) $('logro').textContent = sinMeta(m.pantalla) ? `${cifra(m.metros)} m, ${cifra(m.puntos)} points` : `You scored ${cifra(m.puntos)} points`;
     $('lista').replaceChildren(); aviso.textContent = 'Loading…';
     let pega = '';
     try {
@@ -129,8 +132,8 @@
     paso('juega'); pedir('/jugar', { jugador }).then((d) => contar(d.jugadores)).catch(() => {});
   }
 
-  const frase = (m) => m.meta ? `I beat the ${['Temple', 'Labyrinth', 'Station'][m.pantalla - 1]} in Timscram with ${cifra(m.puntos)} points. Beat me:`
-    : `I made it ${cifra(m.metros)} m in ${m.pantalla > 5 ? "today's Timscram daily run" : 'Timscram'}. Beat me:`;
+  const frase = (m) => m.meta ? `I beat the ${NIVELES[m.pantalla]} in Timscram with ${cifra(m.puntos)} points. Beat me:`
+    : `I made it ${cifra(m.metros)} m in ${m.pantalla > 99 ? "today's Timscram daily run" : 'Timscram'}. Beat me:`;
   async function compartir(m, boton) {
     const texto = frase(m), url = JUEGO + '?de=friend', antes = boton.textContent;
     paso('comparte');
@@ -155,8 +158,8 @@
   $('compartir').addEventListener('click', () => { const m = leer('marca' + actual, null); if (m) compartir(m, $('compartir')); });
   $('reto').addEventListener('click', () => { if (ultima) compartir(ultima, $('reto')); canvas.focus(); });
   jugar.addEventListener('click', () => empezar(null));
-  $('infinito').addEventListener('click', () => empezar(3));
-  $('diario').addEventListener('click', () => empezar(4));
+  $('infinito').addEventListener('click', () => empezar(4));
+  $('diario').addEventListener('click', () => empezar(5));
 
   window.huida = {
     conectar(f) {
